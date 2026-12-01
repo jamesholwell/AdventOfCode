@@ -6,16 +6,18 @@ namespace AdventOfCode._2026;
 
 public class Day1(string? input = null, ITestOutputHelper? outputHelper = null)
     : Solver(input, outputHelper) {
-    protected override long SolvePartOne() =>
+    protected long Solve(int direction) =>
         Input.Ints()
              .GroupBy(b => b)
              .Select(g => (id: g.Key, count: g.Count()))
-             .OrderByDescending(p => p.count)
+             .OrderByDescending(p => direction * p.count)
              .Take(3)
              .Select(p => p.id)
              .Aggregate((i, j) => i * j);
 
-    protected override long SolvePartTwo() => throw new NotImplementedException("Solve part 1 first");
+    protected override long SolvePartOne() => Solve(1);
+
+    protected override long SolvePartTwo() => Solve(-1);
 
     private const string? ExampleInput =
         """
@@ -46,5 +48,11 @@ public class Day1(string? input = null, ITestOutputHelper? outputHelper = null)
     public void SolvesPartOneExample() {
         var actual = new Day1(ExampleInput, Output).SolvePartOne();
         Assert.Equal(186276, actual);
+    }
+    
+    [Fact]
+    public void SolvesPartTwoExample() {
+        var actual = new Day1(ExampleInput, Output).SolvePartTwo();
+        Assert.Equal(193050, actual);
     }
 }
