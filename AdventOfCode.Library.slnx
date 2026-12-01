@@ -1,4 +1,5 @@
 <Solution>
     <Project Path="AdventOfCode.CSharp/AdventOfCode.CSharp.csproj" />
     <Project Path="AdventOfCode.FSharp/AdventOfCode.FSharp.fsproj" />
+    <Project Path="AdventOfCode.2026/AdventOfCode.2026.csproj" />
 </Solution>
