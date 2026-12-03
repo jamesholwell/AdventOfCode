@@ -10,7 +10,8 @@ internal static class CommandLine {
             new Argument<PuzzleArguments>("puzzle") {
                 Description = "Puzzle to solve e.g. 'day1' or '2015 day1' or 'day3 part2'",
                 Arity = ArgumentArity.ZeroOrMore,
-                CustomParser = Parse
+                CustomParser = Parse,
+                DefaultValueFactory = _ => PuzzleArguments.CreateDefault()
             };
 
         var forceOption = new Option<bool>("--force")
