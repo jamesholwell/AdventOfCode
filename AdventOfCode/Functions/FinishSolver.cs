@@ -4,12 +4,12 @@ namespace AdventOfCode.Functions;
 
 internal class FinishSolver {
     public void Execute() {
-        if (!Workflow.TryLocateSolver(out var sourcePath)) {
+        if (!Workflow.TryLocateSolver(out var sourcePath, out var @event, out _, out _)) {
             Console.WriteError("No solver detected");
             return;
         }
 
-        if (!Workflow.TryStageFile(sourcePath!, true, out var targetPath)) 
+        if (!Workflow.TryStageFile(sourcePath!, @event, true, out var targetPath)) 
             throw new InvalidOperationException("Failed to stage file during finish");
         
         // delete the source

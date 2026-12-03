@@ -1,16 +1,15 @@
 using AdventOfCode.Services;
-using AdventOfCode.Shared;
 
 namespace AdventOfCode.Functions;
 
 internal class NextSolver {
     public void Execute() {
-        if (!Workflow.TryLocateSolver(out var sourcePath)) {
+        if (!Workflow.TryLocateSolver(out var sourcePath, out int? @event, out int? day, out string? suffix)) {
             Console.WriteError("No solver detected");
             return;
         }
 
-        if (!Workflow.TryStageFile(sourcePath!, true, out var targetPath))
+        if (!Workflow.TryStageFile(sourcePath!, @event, true, out var targetPath))
             throw new InvalidOperationException("Failed to stage file during finish");
         
         // try to rebuild the library
@@ -23,17 +22,11 @@ internal class NextSolver {
         File.Delete(sourcePath!);
 
         // try to extract the day
-        var eventCandidate = Path.GetFileName(Path.GetDirectoryName(sourcePath)!);
-        var dayMatch = Puzzle.DayPattern.Match(Path.GetFileNameWithoutExtension(sourcePath!));
-        if (int.TryParse(eventCandidate, out var @event) && dayMatch.Success) {
-            var day = Puzzle.GetDay(dayMatch);
-            var suffix = Puzzle.GetSuffix(dayMatch);
-            if (day < 25) {
-                var nextPuzzle = new PuzzleArguments { Event = @event, Day = day + 1, Suffix = suffix };
-                if (Workflow.TryInitialiseSolver(nextPuzzle, false, out _)) {
-                    Console.WriteMessage($"Archived solver {sourcePath} and initialized Day {day + 1}");
-                    return;
-                }
+        if (@event.HasValue && day < 25) {
+            var nextPuzzle = new PuzzleArguments { Event = @event.Value, Day = day.Value + 1, Suffix = suffix };
+            if (Workflow.TryInitialiseSolver(nextPuzzle, false, out _)) {
+                Console.WriteMessage($"Archived solver {sourcePath} and initialized Day {day + 1}");
+                return;
             }
         }
 

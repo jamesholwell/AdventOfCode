@@ -109,30 +109,38 @@ internal static class Workflow {
     /// <summary>
     ///     Try to locate the first candidate solver source file in the today project
     /// </summary>
-    public static bool TryLocateSolver(out string? path) {
+    public static bool TryLocateSolver(out string? path, out int? @event, out int? day, out string? suffix) {
         var basePath = GetBasePath("AdventOfCode.Today");
-        var candidates = new List<string>();
+        var candidates = new List<(string path, int @event, int day, string? suffix)>();
 
         foreach (var directory in Directory.EnumerateDirectories(basePath)) {
             var directoryName = Path.GetFileName(directory);
-            if (directoryName.Length != 4 || !int.TryParse(directoryName, out var @event) || @event is < 2015 or > 2099)
+            if (directoryName.Length != 4 || !int.TryParse(directoryName, out var evt) || evt is < 2015 or > 2099)
                 continue;
 
-            var files = Directory.EnumerateFiles(directory, "*.cs");
-
-            candidates.AddRange(files.Where(f => Puzzle.DayPattern.IsMatch(Path.GetFileNameWithoutExtension(f))));
+            foreach (var file in Directory.EnumerateFiles(directory, "*.cs")) {
+                var dayMatch = Puzzle.DayPattern.Match(Path.GetFileNameWithoutExtension(file));
+                if (dayMatch.Success)
+                    candidates.Add((file, evt, Puzzle.GetDay(dayMatch), Puzzle.GetSuffix(dayMatch)));
+            }
         }
 
         switch (candidates.Count) {
             case > 1:
-                throw new AmbiguousSolverException([.. candidates]);
+                throw new AmbiguousSolverException([.. candidates.Select(c => c.path)]);
 
             case 1:
-                path = candidates[0];
+                path = candidates[0].path;
+                @event = candidates[0].@event;
+                day = candidates[0].day;
+                suffix = candidates[0].suffix;
                 return true;
 
             default:
                 path = null;
+                @event = null;
+                day = null;
+                suffix = null;
                 return false;
         }
     }
@@ -140,16 +148,19 @@ internal static class Workflow {
     /// <summary>
     ///     Copy a solver to the library, rewriting the namespace in flight
     /// </summary>
-    public static bool TryStageFile(string sourcePath, bool isForced, out string targetPath) {
-        // ensure the base directory was found
-        var basePath = GetBasePath("AdventOfCode.CSharp");
-        if (!Directory.Exists(basePath))
-            throw new InvalidOperationException($"Project base directory not found (tried: {basePath})");
+    public static bool TryStageFile(string sourcePath, int? @event, bool isForced, out string targetPath) {
+        var basePath = GetBasePath();
+        var targetDirectory = Path.Combine(basePath, $"AdventOfCode.{@event ?? 2000}");
+        var isUsingEventProject = Directory.Exists(targetDirectory);
 
-        // initialise the target directory if not found
-        var targetDirectory = Path.Combine(basePath, Path.GetFileName(Path.GetDirectoryName(sourcePath))!);
-        if (!Directory.Exists(targetDirectory))
-            Directory.CreateDirectory(targetDirectory);
+        // initialise the default directory if not using event project
+        if (!isUsingEventProject) {
+            var defaultDirectory = Path.Combine(basePath, "AdventOfCode.CSharp");
+            targetDirectory = Path.Combine(defaultDirectory, Path.GetFileName(Path.GetDirectoryName(sourcePath))!);
+
+            if (!Directory.Exists(targetDirectory))
+                Directory.CreateDirectory(targetDirectory);
+        }
 
         // check the target path for existing files
         targetPath = Path.Combine(targetDirectory, Path.GetFileName(sourcePath));
@@ -162,7 +173,8 @@ internal static class Workflow {
 
         // rewrite the contents
         var contents = File.ReadAllText(sourcePath);
-        contents = contents.Replace("namespace AdventOfCode.Today", "namespace AdventOfCode.CSharp");
+        contents = contents.Replace("namespace AdventOfCode.Today",
+            isUsingEventProject ? "namespace AdventOfCode" : "namespace AdventOfCode.CSharp");
 
         // write out the file
         File.WriteAllText(targetPath, contents);
