@@ -28,7 +28,55 @@ public class Day3(string? input = null, ITestOutputHelper? outputHelper = null)
         return squares;
     }
 
-    protected override long SolvePartTwo() => throw new NotImplementedException("Solve part 1 first");
+    protected override long SolvePartTwo() {
+        var lines = Input.Lines();
+        var w = lines[0].Length;
+        var h = lines.Length;
+
+        var grid = new bool[h, w];
+        var trees = new List<(int x, int y)>();
+        for (var y = 0; y < h; ++y)
+        for (var x = 0; x < w; ++x) {
+            grid[y, x] = lines[y][x] == '#';
+            if (grid[y, x])
+                trees.Add((x, y));
+        }
+
+        var squares = 0;
+        var c = trees.Count;
+
+        for (var i = 0; i < c - 1; ++i)
+        for (var j = i + 1; j < c; ++j) {
+            // compose the vector from the 'top-left' vertex to 'top-right'
+            var dx = trees[j].x - trees[i].x;
+            var dy = trees[j].y - trees[i].y;
+
+            // ensure that TR is to the right and not up from TL
+            // i.e. we are considering the unique square IJKL below,
+            // not JKLI, KLIJ or LIJK
+            //
+            // .I...
+            // ....J
+            // .....
+            // L....
+            // ...K.
+            if (dx <= 0 || dy < 0) continue;
+
+            // compose point K, check bounds and whether it is a tree
+            var k = (x: trees[j].x - dy, y: trees[j].y + dx);
+            if (k.x < 0 || k.y < 0 || k.x >= w || k.y >= h || !grid[k.y, k.x]) continue;
+
+            // and now the same for point L
+            var l = (x: trees[i].x - dy, y: trees[i].y + dx);
+            if (l.x < 0 || l.y < 0 || l.x >= w || l.y >= h || !grid[l.y, l.x]) continue;
+
+            // we found a unique square
+            squares++;
+        }
+
+        return squares;
+    }
+
 
     private const string? ExampleInput1A =
         """
@@ -135,6 +183,100 @@ public class Day3(string? input = null, ITestOutputHelper? outputHelper = null)
     [InlineData(ExampleInput4, 30)]
     public void SolvesPartOneExamples(string exampleInput, int expected) {
         var actual = new Day3(exampleInput, Output).SolvePartOne();
+        Assert.Equal(expected, actual);
+    }
+
+    private const string? ExampleInput5A =
+        """
+        #...#
+        .....
+        .....
+        .....
+        #...#
+        """;
+
+    private const string? ExampleInput5B =
+        """
+        .#...
+        ....#
+        .....
+        #....
+        ...#.
+        """;
+
+    private const string? ExampleInput5C =
+        """
+        ..#..
+        .....
+        #...#
+        .....
+        ..#..
+        """;
+
+    private const string? ExampleInput5D =
+        """
+        ....#..
+        .......
+        #......
+        .......
+        ......#
+        .......
+        ..#....
+        """;
+
+    private const string? ExampleInput6A =
+        """
+        #..#..#
+        .......
+        .......
+        #..#..#
+        .......
+        .......
+        #..#..#
+        """;
+
+    private const string? ExampleInput6B =
+        """
+        ..#....
+        ....#..
+        .#....#
+        ...#...
+        #....#.
+        ..#....
+        ....#..
+        """;
+
+    private const string? ExampleInput7 =
+        """
+        #.###
+        .##.#
+        ##.##
+        .#.#.
+        .##.#
+        """;
+
+    private const string? ExampleInput8 =
+        """
+        #######
+        #######
+        #######
+        #######
+        #######
+        #######
+        #######
+        """;
+
+    [Theory]
+    [InlineData(ExampleInput5A, 1)]
+    [InlineData(ExampleInput5B, 1)]
+    [InlineData(ExampleInput5C, 1)]
+    [InlineData(ExampleInput5D, 1)]
+    [InlineData(ExampleInput6A, 6)]
+    [InlineData(ExampleInput6B, 6)]
+    [InlineData(ExampleInput7, 5)]
+    [InlineData(ExampleInput8, 196)]
+    public void SolvesPartTwoExamples(string exampleInput, int expected) {
+        var actual = new Day3(exampleInput, Output).SolvePartTwo();
         Assert.Equal(expected, actual);
     }
 }
