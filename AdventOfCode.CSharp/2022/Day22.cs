@@ -1,6 +1,7 @@
 ﻿using System.Text;
 using Xunit;
 using Xunit.Abstractions;
+using AdventOfCode.Shared;
 
 namespace AdventOfCode.CSharp._2022;
 
@@ -172,7 +173,7 @@ public class Day22 : Solver {
     }
     
     private (Cube cube, (int forward, int turn)[] instructions) Parse(string input) {
-        var parts = input.SplitBy("\n\n");
+        var parts = input.Read().Chunks();
         return (cube: ParseCube(parts[0]), ParseInstructions(parts[1]).ToArray());
     }
 
@@ -450,7 +451,7 @@ public class Day22 : Solver {
         return (position, positionHistory);
     }
 
-    public override long SolvePartOne() {
+    protected override long SolvePartOne() {
         var (cube, instructions) = Parse(Input);
         Link(cube);
         
@@ -464,7 +465,7 @@ public class Day22 : Solver {
         return ((MapFace) finalPosition.face).Password(finalPosition);
     }
 
-    public override long SolvePartTwo() {
+    protected override long SolvePartTwo() {
         var (cube, instructions) = Parse(Input);
         Fold(cube);
 
