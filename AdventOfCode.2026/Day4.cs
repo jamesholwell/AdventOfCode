@@ -29,7 +29,7 @@ public class Day4(string? input = null, ITestOutputHelper? outputHelper = null)
 
     protected override long SolvePartOne() => Input.Lines().Select(Solve).Sum();
 
-    protected override long SolvePartTwo() => throw new NotImplementedException("Solve part 1 first");
+    protected override long SolvePartTwo() => Solve(Input.Replace("\n", ""));
 
     private const string? ExampleInput =
         """
@@ -56,6 +56,30 @@ public class Day4(string? input = null, ITestOutputHelper? outputHelper = null)
     [Fact]
     public void SolvesPartOneExample() {
         var actual = new Day4(ExampleInput, Output).SolvePartOne();
+        Assert.Equal(16, actual);
+    }
+
+    private const string? ExampleInput2 =
+        """
+        rro??
+        ?g
+        ?g???
+        ??r?????
+        ??g?
+        ??
+        yy?v?o
+        ???v
+        b?g??
+        ?y??v?or
+        ????r?o
+        ??
+        ?????
+        ?r??v?r
+        """;
+
+    [Fact]
+    public void SolvesPartTwoExample() {
+        var actual = new Day4(ExampleInput2, Output).SolvePartTwo();
         Assert.Equal(16, actual);
     }
 }
