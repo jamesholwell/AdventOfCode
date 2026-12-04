@@ -1,13 +1,14 @@
 ﻿using Xunit;
 using Xunit.Abstractions;
+using AdventOfCode.Shared;
 
 namespace AdventOfCode.CSharp._2022;
 
 public class Day20 : Solver {
     public Day20(string? input = null, ITestOutputHelper? outputHelper = null) : base(input, outputHelper) { }
 
-    public override long SolvePartOne() {
-        var offsets = Input.SplitInt().Select(i => (long)i).ToArray();
+    protected override long SolvePartOne() {
+        var offsets = Input.Lines().Ints().Select(i => (long)i).ToArray();
         var indexes = Enumerable.Range(0, offsets.Length).ToArray();
         var contents = offsets.ToArray();
 
@@ -20,8 +21,8 @@ public class Day20 : Solver {
         return GetGroveCoords(offsets, indexes, contents);
     }
 
-    public override long SolvePartTwo() {
-        var offsets = Input.SplitInt().Select(i => i * 811589153L).ToArray();
+    protected override long SolvePartTwo() {
+        var offsets = Input.Lines().Ints().Select(i => i * 811589153L).ToArray();
         var indexes = Enumerable.Range(0, offsets.Length).ToArray();
         var contents = offsets.ToArray();
 
