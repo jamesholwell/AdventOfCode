@@ -1,5 +1,6 @@
 ﻿using Xunit;
 using Xunit.Abstractions;
+using AdventOfCode.Shared;
 
 namespace AdventOfCode.CSharp._2022;
 
@@ -43,9 +44,9 @@ public class Day25 : Solver<string> {
         return new string(buffer.ToArray());
     }
 
-    public override string SolvePartOne() => Encode(Shared.Split(Input).Select(i => Decode(i.Trim())).Sum());
+    protected override string SolvePartOne() => Encode(Input.Lines().Select(i => Decode(i.Trim())).Sum());
 
-    public override string SolvePartTwo() => throw new InvalidOperationException("Start the smoothie maker yourself");
+    protected override string SolvePartTwo() => throw new InvalidOperationException("Start the smoothie maker yourself");
 
     private const string? ExampleInput = @"
 1=-0-2
