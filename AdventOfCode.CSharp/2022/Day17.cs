@@ -1,5 +1,5 @@
 ﻿using System.Collections;
-using AdventOfCode.Core;
+using AdventOfCode.Shared;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -166,7 +166,7 @@ public class Day17 : Solver {
         }
     }
 
-    public override long SolvePartOne() {
+    protected override long SolvePartOne() {
         var gasJetInput = Input.Trim().Select(c => c == '>' ? 1 : c == '<' ? -1 : throw new ArgumentOutOfRangeException());
         using var gasJets = new Utilities.InfiniteCyclingEnumerable<int>(gasJetInput).GetEnumerator();
 
@@ -211,7 +211,7 @@ public class Day17 : Solver {
         return chamber.Height;
     }
 
-    public override long SolvePartTwo() {
+    protected override long SolvePartTwo() {
         var gasJetInput = Input.Trim().Select(c => c == '>' ? 1 : c == '<' ? -1 : throw new ArgumentOutOfRangeException()).ToArray();
         var gasJetModulus = gasJetInput.Length;
         using var gasJets = new Utilities.InfiniteCyclingEnumerable<int>(gasJetInput).GetEnumerator();
