@@ -1,6 +1,7 @@
 ﻿using System.Text;
 using Xunit;
 using Xunit.Abstractions;
+using AdventOfCode.Shared;
 
 namespace AdventOfCode.CSharp._2022;
 
@@ -67,7 +68,7 @@ public class Day23 : Solver {
     }
 
     private Elf[] Parse(string input) =>
-        Shared.Split(input)
+        input.Lines()
             .SelectMany((line, row) => line.Select((cell, column) => cell == '#' ? new Elf(row, column) : null))
             .Where(maybeElf => maybeElf != null)
             .Select(probablyElf => probablyElf!)
@@ -128,7 +129,7 @@ public class Day23 : Solver {
         return movements.Any();
     }
 
-    public override long SolvePartOne() {
+    protected override long SolvePartOne() {
         var elves = Parse(Input);
         var emptySpaces = 0;
 
@@ -146,7 +147,7 @@ public class Day23 : Solver {
         return emptySpaces;
     }
 
-    public override long SolvePartTwo() {
+    protected override long SolvePartTwo() {
         var elves = Parse(Input);
         var moving = true;
         var round = 0;
