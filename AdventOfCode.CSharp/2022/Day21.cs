@@ -1,6 +1,7 @@
 ﻿using Xunit;
 using Xunit.Abstractions;
 using InvalidOperationException = System.InvalidOperationException;
+using AdventOfCode.Shared;
 
 namespace AdventOfCode.CSharp._2022;
 
@@ -90,7 +91,7 @@ public class Day21 : Solver {
     }
 
     private static IEnumerable<IYellingMonkey> Parse(string input) {
-        foreach (var line in Shared.Split(input)) {
+        foreach (var line in input.Lines()) {
             var parts = line.Split(": ");
 
             if (int.TryParse(parts[1], out var value)) {
@@ -112,7 +113,7 @@ public class Day21 : Solver {
         }
     }
 
-    public override long SolvePartOne() => ResolveLinks(Parse(Input))["root"].Value;
+    protected override long SolvePartOne() => ResolveLinks(Parse(Input))["root"].Value;
 
     private IDictionary<string, IYellingMonkey> ResolveLinks(IEnumerable<IYellingMonkey> inputMonkeys) {
         var monkeys = inputMonkeys.ToDictionary(m => m.Name, m => m);
@@ -133,7 +134,7 @@ public class Day21 : Solver {
         return monkeys;
     }
 
-    public override long SolvePartTwo() {
+    protected override long SolvePartTwo() {
         var inputMonkeys = Parse(Input).ToDictionary(m => m.Name, m => m);
         var root = (MathOperationYellingMonkey) inputMonkeys["root"];
         root.Operator = MathOperationYellingMonkey.Operators.IsEqual;
@@ -275,7 +276,7 @@ hmdt: 32
 
     [Fact]
     public void ParsesCorrectly() {
-        Assert.Equal(ExampleInput, "\r\n" + string.Join("\r\n", Parse(ExampleInput!).Select(m => m.ToString())) + "\r\n");
+        Assert.Equal(ExampleInput!.Read(), string.Join("\n", Parse(ExampleInput!).Select(m => m.ToString())));
     }
 
     [Fact]
