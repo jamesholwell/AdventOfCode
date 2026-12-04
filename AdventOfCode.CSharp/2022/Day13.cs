@@ -1,4 +1,4 @@
-﻿using AdventOfCode.Core;
+﻿using AdventOfCode.Shared;
 using Xunit;
 
 namespace AdventOfCode.CSharp._2022;
@@ -6,13 +6,13 @@ namespace AdventOfCode.CSharp._2022;
 public class Day13 : Solver {
     public Day13(string? input = null) : base(input) { }
 
-    private string[][] Parse(string input) => Input.SplitBy("\n\n").Select(s => s.Split("\n")).ToArray();
+    private string[][] Parse(string input) => input.Chunks().Select(s => s.Split("\n")).ToArray();
     
-    public override long SolvePartOne() => 
+    protected override long SolvePartOne() => 
         Parse(Input).Select((x, i) => IsOrdered(x[0], x[1]) == true ? 1 + i : 0).Sum();
 
-    public override long SolvePartTwo() {
-        var originalPackets = Shared.Split(Input).Where(s => !string.IsNullOrWhiteSpace(s)).Select(Tokenise).ToArray();
+    protected override long SolvePartTwo() {
+        var originalPackets = Input.Lines().Where(s => !string.IsNullOrWhiteSpace(s)).Select(Tokenise).ToArray();
         var divider1 = Tokenise("[[2]]");
         var divider2 = Tokenise("[[6]]");
         var packets = originalPackets.Concat(new[] {divider1, divider2}).ToArray();
