@@ -1,4 +1,4 @@
-﻿using AdventOfCode.Core;
+﻿using AdventOfCode.Shared;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -12,10 +12,10 @@ public class Day11 : Solver {
     //public Day11(string? input = null, ITestOutputHelper? io = null) : base(input) {
     //    this.io = io;
     //}
-    public override long SolvePartOne() => Solve(GetExampleMonkeys().ToArray(), 20, divisor: 3);
+    protected override long SolvePartOne() => Solve(GetExampleMonkeys().ToArray(), 20, divisor: 3);
 
-    public override long SolvePartTwo() {
-        var monkeys = GetRealMonkeys().ToArray();
+    protected override long SolvePartTwo() {
+        var monkeys = GetExampleMonkeys().ToArray();
         var modulus = monkeys.Aggregate(1, (acc, charge) => acc * charge.Divisor);
 
         return Solve(monkeys, 10000, modulus: modulus);
