@@ -4,27 +4,9 @@ using Xunit.Abstractions;
 
 namespace AdventOfCode.CSharp._2022;
 
-public class Day9 : Solver {
-    private readonly ITestOutputHelper? io;
-
-    private readonly HashSet<Tuple<int, int>> tailHistory;
-
-    private int mapX = 0;
-
-    private int mapY = 0;
-
-    private int mapWidth = 20;
-
-    private int mapHeight = 5;
-
-    //public Day9(string? input = null, ITestOutputHelper? io = null) : base(input) {
-    //    this.tailHistory = new List<Tuple<int, int>>();
-    //    this.io = io;
-    //}
-
-    public Day9(string? input = null) : base(input) {
-        this.tailHistory = new HashSet<Tuple<int, int>>();
-    }
+public class Day9(string? input = null, ITestOutputHelper? outputHelper = null)
+    : Solver(input, outputHelper) {
+    private readonly HashSet<Tuple<int, int>> tailHistory = [];
 
     private class IntPoint {
         public int X { get; set; }
@@ -38,14 +20,13 @@ public class Day9 : Solver {
         var h = new IntPoint();
         var t = new IntPoint();
 
-        //DrawMap(h, t);
         RememberTheTail(t);
 
         foreach (var instruction in Input.Lines()) {
             var direction = instruction[0];
             var steps = int.Parse(instruction.Substring(1).Trim());
 
-            for (var i = 0; i < steps; ++i) {                
+            for (var i = 0; i < steps; ++i) {
                 // take head step
                 switch (direction) {
                     case 'U': h.Y++; break;
@@ -61,30 +42,18 @@ public class Day9 : Solver {
                 if (t.X - h.X > z) t.X--;
                 if (t.Y - h.Y > z) t.Y--;
 
-                //DrawMap(h, t, direction, steps, i);
+                // TODO: retroscope - DrawMap(h, t, direction, steps, i);
                 RememberTheTail(t);
             }
         }
 
-        //DrawMap(h, t);
-
-        var minX = tailHistory.Min(t => t.Item1);
-        var maxX = tailHistory.Max(t => t.Item1);
-        var minY = tailHistory.Min(t => t.Item2);
-        var maxY = tailHistory.Max(t => t.Item2);
-        Console.WriteLine($"Grid {minX}-{maxX} wide by {minY}-{maxY} high");
-
-        mapWidth = (maxX - minX) / 2;
-        mapHeight = (maxY - minY) / 2;
-        mapX = minX + mapWidth;
-        mapY = minY + mapHeight;
         DrawMap(h, t);
 
         return tailHistory.Distinct().Count();
     }
     
     protected override long SolvePartTwo() {
-        var rope = Enumerable.Range(0, 10).Select(i => new IntPoint()).ToArray();
+        var rope = Enumerable.Range(0, 10).Select(_ => new IntPoint()).ToArray();
 
         RememberTheTail(rope[9]);
 
@@ -101,7 +70,7 @@ public class Day9 : Solver {
                     case 'R': rope[0].X++; break;
                 }
 
-                for (var k = 0; k < 9; k ++) {
+                for (var k = 0; k < 9; k++) {
                     // take tail step
                     var h = rope[k];
                     var t = rope[k + 1];
@@ -111,24 +80,12 @@ public class Day9 : Solver {
                     if (t.X - h.X > z) rope[k + 1].X--;
                     if (t.Y - h.Y > z) rope[k + 1].Y--;
                 }
-                //DrawMap(h, t, direction, steps, i);
+
                 RememberTheTail(rope[9]);
             }
         }
 
-        //DrawMap(h, t);
-
-        //var minX = tailHistory.Min(t => t.Item1);
-        //var maxX = tailHistory.Max(t => t.Item1);
-        //var minY = tailHistory.Min(t => t.Item2);
-        //var maxY = tailHistory.Max(t => t.Item2);
-        //Console.WriteLine($"Grid {minX}-{maxX} wide by {minY}-{maxY} high");
-
-        //mapWidth = (maxX - minX) / 2;
-        //mapHeight = (maxY - minY) / 2;
-        //mapX = minX + mapWidth;
-        //mapY = minY + mapHeight;
-        //DrawMap(h, t);
+        DrawMap(rope[0], rope[9]);
 
         return tailHistory.Distinct().Count();
     }
@@ -137,36 +94,28 @@ public class Day9 : Solver {
         tailHistory.Add(t.AsTuple());
     }
 
-    private void DrawMap(IntPoint h, IntPoint t, char direction, int steps, int step) {
-        Action<string> writeLine = io == null ? Console.WriteLine : io.WriteLine;
-        writeLine($"{direction} {steps}...{step + 1}/{steps}");
-
-        DrawMap(h, t);
-    }
-
     private void DrawMap(IntPoint h, IntPoint t) {
-        Action<string> writeLine = io == null ? Console.WriteLine : io.WriteLine;
-        var buffer = new char[2 * mapWidth];
+        var minX = tailHistory.Min(p => p.Item1);
+        var maxX = tailHistory.Max(p => p.Item1);
+        var minY = tailHistory.Min(p => p.Item2);
+        var maxY = tailHistory.Max(p => p.Item2);
 
-        for (var y = mapY + mapHeight; y >= mapY - mapHeight; y--) {
+        var buffer = new char[maxX - minX + 1];
+
+        for (var y = maxY; y >= minY; y--) {
             var i = 0;
-            for (var x = mapX - mapWidth; x < mapX + mapWidth; x++) {
+            for (var x = minX; x <= maxX; x++) {
                 buffer[i++] =
                     h.X == x && h.Y == y ? 'H' :
                     t.X == x && t.Y == y ? 'T' :
+                    tailHistory.First().Equals(Tuple.Create(x, y)) ? 's' :
                     tailHistory.Contains(Tuple.Create(x, y)) ? '#' : '.';
             }
 
-            writeLine(new string(buffer));
+            Trace.WriteLine(new string(buffer));
         }
 
-        if (h.Y > mapY + mapHeight - 3) mapY++;
-        if (h.Y < mapY - mapHeight + 3) mapY--;
-        if (h.X > mapX + mapWidth - 3) mapX++;
-        if (h.X < mapX - mapWidth + 3) mapX--;
-
-        writeLine(string.Empty);
-        //Thread.Sleep(10);
+        Trace.WriteLine();
     }
 
     private const string? ExampleInput = @"
@@ -180,9 +129,32 @@ L 5
 R 2
 ";
 
+    private const string ExampleInput2 = @"
+R 5
+U 8
+L 8
+D 3
+R 17
+D 10
+L 25
+U 20
+";
+
     [Fact]
     public void SolvesPartOneExample() {
-        var actual = new Day9(ExampleInput).SolvePartOne();
+        var actual = new Day9(ExampleInput, Output).SolvePartOne();
         Assert.Equal(13, actual);
+    }
+
+    [Fact]
+    public void SolvesPartTwoExample1() {
+        var actual = new Day9(ExampleInput, Output).SolvePartTwo();
+        Assert.Equal(1, actual);
+    }
+
+    [Fact]
+    public void SolvesPartTwoExample2() {
+        var actual = new Day9(ExampleInput2, Output).SolvePartTwo();
+        Assert.Equal(36, actual);
     }
 }
