@@ -1,5 +1,5 @@
 ﻿using System.Runtime.CompilerServices;
-using AdventOfCode.Core;
+using AdventOfCode.Shared;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -14,14 +14,14 @@ public class Day18 : Solver {
 
     public Day18(string? input = null) : base(input) { }
 
-    public override long SolvePartOne() {
+    protected override long SolvePartOne() {
         var origins = Parse();
         var faces = Faces(origins);
         
         return faces.GroupBy(f => f).Count(g => g.Count() == 1);
     }
 
-    public override long SolvePartTwo() {
+    protected override long SolvePartTwo() {
         var origins = Parse().ToArray();
 
         var maxX = origins.Max(o => o.x);
@@ -76,7 +76,7 @@ public class Day18 : Solver {
     }
 
     private IEnumerable<(int x, int y, int z)> Parse() {
-        foreach (var cube in Shared.Split(Input)) {
+        foreach (var cube in Input.Lines()) {
             var coords = cube.Split(',');
             var x = int.Parse(coords[0]);
             var y = int.Parse(coords[1]);
