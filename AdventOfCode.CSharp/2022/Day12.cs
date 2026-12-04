@@ -1,10 +1,10 @@
-﻿using AdventOfCode.Core;
+﻿using AdventOfCode.Shared;
 using Xunit;
 using Xunit.Abstractions;
 
 namespace AdventOfCode.CSharp._2022;
 
-public class Day12 : Solver {
+public class Day12 (string? input = null, ITestOutputHelper? io = null) : Solver(input) {
     private readonly ITestOutputHelper? io;
 
     private Dictionary<Tuple<int, int>, int> unvisited;
@@ -13,14 +13,8 @@ public class Day12 : Solver {
 
     private Dictionary<Tuple<int, int>, int> elevations;
 
-    //public Day12(string? input = null, ITestOutputHelper? io = null) : base(input) {
-    //    this.io = io;
-    //}
-
-    public Day12(string? input = null) : base(input) { }
-
-    public override long SolvePartOne() {
-        var lines = Shared.Split(Input);
+    protected override long SolvePartOne() {
+        var lines = Input.Lines();
 
         var map = lines.SelectMany((l, y) => l.Trim().ToCharArray().Select((c, x) =>
             new KeyValuePair<Tuple<int, int>, char>(Tuple.Create(x, y), c))).ToArray();
@@ -66,6 +60,10 @@ public class Day12 : Solver {
         }
 
         return tentative[end]        ;
+    }
+
+    protected override long SolvePartTwo() {
+        throw new NotImplementedException();
     }
 
     private void Visit(Tuple<int, int> current, Tuple<int, int> prospect) {
