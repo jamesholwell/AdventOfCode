@@ -1,4 +1,4 @@
-﻿using AdventOfCode.Core;
+﻿using AdventOfCode.Shared;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -12,14 +12,14 @@ public class Day14 : Solver {
     //}
     public Day14(string? input = null) : base(input) { }
 
-    private static Tuple<int, int>[][] Parse(string input) => Shared.Split(input).Select(l => l.Split(" -> ").Select(PairToTuple).ToArray()).ToArray();
+    private static Tuple<int, int>[][] Parse(string input) => input.Lines().Select(l => l.Split(" -> ").Select(PairToTuple).ToArray()).ToArray();
 
     private static Tuple<int, int> PairToTuple(string p) {
         var parts = p.Split(",");
         return Tuple.Create(int.Parse(parts[0]), int.Parse(parts[1]));
     }
 
-    public override long SolvePartOne() {
+    protected override long SolvePartOne() {
         var paths = Parse(Input);
 
         var flatPaths = paths.SelectMany(t => t).ToArray();
@@ -96,7 +96,7 @@ public class Day14 : Solver {
         return particles - 1;
     }
 
-    public override long SolvePartTwo() => throw new NotImplementedException("Solve part 1 first");
+    protected override long SolvePartTwo() => throw new NotImplementedException("Solve part 1 first");
 
     private const string? ExampleInput = @"
 498,4 -> 498,6 -> 496,6
