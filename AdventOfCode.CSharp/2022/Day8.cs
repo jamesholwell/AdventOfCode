@@ -1,33 +1,35 @@
 ﻿using AdventOfCode.Shared;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace AdventOfCode.CSharp._2022;
 
-public class Day8 : Solver {
-    private readonly int[][] map;
+public class Day8(string? input = null, ITestOutputHelper? outputHelper = null)
+    : Solver(input, outputHelper) {
+    private int[][] map = [[]];
 
-    private readonly int h;
+    private int h;
 
-    private readonly int w;
+    private int w;
 
-    public Day8(string? input = null) : base(input) {
-        map = input == null ? [[]] : Input.Lines().Select(s => s.ToCharArray().Select(c => c - (int)'0').ToArray()).ToArray();
+    private void InitMap() {
+        map = Input.Lines().Select(s => s.ToCharArray().Select(c => c - '0').ToArray()).ToArray();
         h = map.Length;
         w = map[0].Length;
     }
 
     protected override long SolvePartOne() {
-        var visibilities = Enumerable.Range(0, h).Select(i => new bool[w]).ToArray();
+        InitMap();
+        var visibilities = Enumerable.Range(0, h).Select(_ => new bool[w]).ToArray();
 
         for (var y = 0; y < h; y++) {
             for (var x = 0; x < w; ++x) {
                 visibilities[y][x] =
-                    (x == 0 || y == 0 || x == w - 1 || y == h - 1) || 
+                    (x == 0 || y == 0 || x == w - 1 || y == h - 1) ||
                     SliceMax(x, 0, x, y - 1) < map[y][x]
                     || SliceMax(x, y + 1, x, h - 1) < map[y][x]
                     || SliceMax(0, y, x - 1, y) < map[y][x]
                     || SliceMax(x + 1, y, w - 1, y) < map[y][x];
-
             }
         }
 
@@ -47,7 +49,8 @@ public class Day8 : Solver {
     }
     
     protected override long SolvePartTwo() {
-        var scenicScores = Enumerable.Range(0, h).Select(i => new int[w]).ToArray();
+        InitMap();
+        var scenicScores = Enumerable.Range(0, h).Select(_ => new int[w]).ToArray();
 
         for (var y = 1; y < h - 1; y++) {
             for (var x = 1; x < w - 1; ++x) {
@@ -62,11 +65,11 @@ public class Day8 : Solver {
         var threshold = map[y0][x0];
         var accumulator = 0;
         var score = 1;
-        
+
         // up
         for (var y = y0 - 1; y >= 0; --y) {
             accumulator++;
-            
+
             if (map[y][x0] >= threshold)
                 break;
         }
@@ -77,7 +80,7 @@ public class Day8 : Solver {
         // down
         for (var y = y0 + 1; y < h; ++y) {
             accumulator++;
-            
+
             if (map[y][x0] >= threshold)
                 break;
         }
@@ -122,6 +125,7 @@ public class Day8 : Solver {
         var actual = new Day8(ExampleInput).SolvePartOne();
         Assert.Equal(21, actual);
     }
+
     [Fact]
     public void SolvesPartTwoExample() {
         var actual = new Day8(ExampleInput).SolvePartTwo();
