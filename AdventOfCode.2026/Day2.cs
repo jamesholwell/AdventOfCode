@@ -18,12 +18,12 @@ public class Day2(string? input = null, ITestOutputHelper? outputHelper = null)
                 _ => throw new ArgumentOutOfRangeException(nameof(c), c, null)
             })
     ];
-    
-    private long Solve(string input) {
+
+    protected override long SolvePartOne() {
         var position = 0;
         var distance = 0;
 
-        foreach (var instruction in Parse(input)) {
+        foreach (var instruction in Parse(Input)) {
             if (position >= instruction)
                 distance += 6 - position + instruction;
             else
@@ -35,58 +35,58 @@ public class Day2(string? input = null, ITestOutputHelper? outputHelper = null)
         return distance;
     }
 
-    private static int Wrap(int i, int m) => (i % m + m) % m;
-    
-    private string Rearrange(string s) {
-        var parsed = Parse(s);
-        
-        // build the stock
-        var stock = new int[6];
-        foreach (var c in parsed)
-            stock[c]++;
-
-        // set up the output
-        var output = new int[s.Length];
-        var idx = -1;
-        
-        // start at red and look for longest path to next node
-        var position = 0;
-        while (++idx < parsed.Length) {
-            var np = -1;
-            for (var i = 0; i < 6; i++) {
-                np = Wrap(position - i, 6);
-                if (stock[np] > 0) 
-                    break;
+    protected override long SolvePartTwo() {
+        // build stock of each colour
+        int r = 0, o = 0, y = 0, g = 0, b = 0, v = 0;
+        foreach (var c in Input)
+            switch (c) {
+                case 'r': r++; break;
+                case 'o': o++; break;
+                case 'y': y++; break;
+                case 'g': g++; break;
+                case 'b': b++; break;
+                case 'v': v++; break;
             }
 
-            stock[np]--;
-            output[idx] = np;
-            position = output[idx];
+        // let a be the steps advanced so far, and s be the number of steps to the next colour. start at red.
+        var a = 6 * r;
+        var s = 5;
+
+        if (v > 0) // if we have some violet we advance to it (s = 5 steps) and then repeat
+            a += s + 6 * (v - 1);
+        else
+            s--; // otherwise we had 1 fewer steps than expected to travel to the next colour
+
+        // next furthest away is blue
+        if (b > 0) {
+            a += s + 6 * (b - 1);
+            s = 5;
         }
-        
-        var outputString = new string(output.Select(o => o switch {
-            0 => 'r',
-            1 => 'o',
-            2 => 'y',
-            3 => 'g',
-            4 => 'b',
-            5 => 'v',
-            _ => throw new ArgumentOutOfRangeException()
-        }).ToArray());
+        else
+            s--;
 
-        Trace.WriteLine("Input:");
-        Trace.WriteLine(s);
-        Trace.WriteLine();
-        Trace.WriteLine("Rearranged:");
-        Trace.WriteLine(outputString);
-        
-        return outputString;
+        // then green
+        if (g > 0) {
+            a += s + 6 * (g - 1);
+            s = 5;
+        }
+        else
+            s--;
+
+        // then yellow
+        if (y > 0) {
+            a += s + 6 * (y - 1);
+            s = 5;
+        }
+        else
+            s--;
+
+        // and finally orange
+        if (o > 0)
+            a += s + 6 * (o - 1);
+
+        return a;
     }
-
-    protected override long SolvePartOne() => Solve(Input);
-    
-
-    protected override long SolvePartTwo() => Solve(Rearrange(Input));
 
     [Theory]
     [InlineData("obbvb", 16)]
@@ -97,7 +97,7 @@ public class Day2(string? input = null, ITestOutputHelper? outputHelper = null)
         var actual = new Day2(input, Output).SolvePartOne();
         Assert.Equal(expected, actual);
     }
-    
+
     [Theory]
     [InlineData("rybryb", 32)]
     [InlineData("vrvbvg", 33)]
