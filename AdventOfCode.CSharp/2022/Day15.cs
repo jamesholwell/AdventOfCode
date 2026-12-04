@@ -1,4 +1,4 @@
-﻿using AdventOfCode.Core;
+﻿using AdventOfCode.Shared;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -38,7 +38,7 @@ public class Day15 : Solver {
     }
 
     private Sensor[] Parse() {
-        return Shared.Split(Input).Select(s => {
+        return Input.Lines().Select(s => {
             var parts = s.Split(": ");
             return new Sensor(
                 ParseCoordinate(parts[0].Substring("Sensor at ".Length)),
@@ -52,9 +52,9 @@ public class Day15 : Solver {
         return Tuple.Create(int.Parse(parts[0].Substring("x=".Length)), int.Parse(parts[1].Substring("y=".Length)));
     }
 
-    public override long SolvePartOne() => SolvePartOneInner(2000000);
+    protected override long SolvePartOne() => SolvePartOneInner(2000000);
 
-    public override long SolvePartTwo() => SolvePartTwoInner(4000000);
+    protected override long SolvePartTwo() => SolvePartTwoInner(4000000);
 
     public long SolvePartOneInner(int height) {
         var sensors = Parse();
