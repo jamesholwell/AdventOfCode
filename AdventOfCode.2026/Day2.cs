@@ -37,7 +37,7 @@ public class Day2(string? input = null, ITestOutputHelper? outputHelper = null)
 
     private static int Wrap(int i, int m) => (i % m + m) % m;
     
-    private static string Rearrange(string s) {
+    private string Rearrange(string s) {
         var parsed = Parse(s);
         
         // build the stock
@@ -64,7 +64,7 @@ public class Day2(string? input = null, ITestOutputHelper? outputHelper = null)
             position = output[idx];
         }
         
-        return new string(output.Select(o => o switch {
+        var outputString = new string(output.Select(o => o switch {
             0 => 'r',
             1 => 'o',
             2 => 'y',
@@ -73,6 +73,14 @@ public class Day2(string? input = null, ITestOutputHelper? outputHelper = null)
             5 => 'v',
             _ => throw new ArgumentOutOfRangeException()
         }).ToArray());
+
+        Trace.WriteLine("Input:");
+        Trace.WriteLine(s);
+        Trace.WriteLine();
+        Trace.WriteLine("Rearranged:");
+        Trace.WriteLine(outputString);
+        
+        return outputString;
     }
 
     protected override long SolvePartOne() => Solve(Input);
