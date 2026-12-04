@@ -1,5 +1,5 @@
 ﻿using System.Collections.Concurrent;
-using AdventOfCode.Core;
+using AdventOfCode.Shared;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -37,7 +37,7 @@ public class Day16 : Solver {
     }
 
     private static Valve[] ParseValves(string input) {
-        return Shared.Split(input).Select(s => new Valve(s)).ToArray();
+        return input.Lines().Select(s => new Valve(s)).ToArray();
     }
 
     private struct Scenario {
@@ -130,7 +130,7 @@ public class Day16 : Solver {
         }
     }
 
-    public override long SolvePartOne() {
+    protected override long SolvePartOne() {
         var valves = InitializeValves();
 
         var completeScenarios = new List<Scenario>();
@@ -166,7 +166,7 @@ public class Day16 : Solver {
         return bestScenario.TotalPressureRelease;
     }
 
-    public override long SolvePartTwo() {
+    protected override long SolvePartTwo() {
         var valves = InitializeValves();
         interestingValves = valves.Where(v => v.FlowRate > 0).ToArray();
 
@@ -274,7 +274,7 @@ Valve JJ has flow rate=21; tunnel leads to valve II
 
     [Fact]
     public void ParsesCorrectly() {
-        Assert.Equal(ExampleInput, "\r\n" + string.Join("\r\n", ParseValves(ExampleInput!).Select(v => v.ToString())) + "\r\n");
+        Assert.Equal(ExampleInput!.Read(), string.Join("\n", ParseValves(ExampleInput!).Select(v => v.ToString())));
     }
 
     [Fact]
