@@ -1,6 +1,7 @@
 ﻿using System.Text;
 using Xunit;
 using Xunit.Abstractions;
+using AdventOfCode.Shared;
 
 namespace AdventOfCode.CSharp._2022;
 
@@ -27,7 +28,7 @@ public class Day24 : Solver {
         public readonly bool[][,] Frames;
 
         public Map(string input, int numberOfFrames = 1000) {
-            var lines = Shared.Split(input);
+            var lines = input.Lines();
 
             Height = lines.Length;
             Width = lines[0].Trim().Length;
@@ -149,12 +150,12 @@ public class Day24 : Solver {
         }
     }
     
-    public override long SolvePartOne() {
+    protected override long SolvePartOne() {
         var map = new Map(Input);
         return Solve(map, map.StartPosition, map.ExitPosition);
     }
 
-    public override long SolvePartTwo() {
+    protected override long SolvePartTwo() {
         var map = new Map(Input);
 
         var trip1 = Solve(map, map.StartPosition, map.ExitPosition);
