@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using Xunit;
 using Xunit.Abstractions;
+using AdventOfCode.Shared;
 
 namespace AdventOfCode.CSharp._2022;
 
@@ -171,13 +172,13 @@ public class Day19 : Solver {
         }
     }
 
-    public override long SolvePartOne() {
+    protected override long SolvePartOne() {
         var blueprints = ParseBlueprints(Input);
         var maxima = Solve(blueprints, 24);
         return maxima.Sum(b => b.Key.Id * b.Value);
     }
 
-    public override long SolvePartTwo() {
+    protected override long SolvePartTwo() {
         var blueprints = ParseBlueprints(Input).Take(3).ToArray();
         var maxima = Solve(blueprints, 32);
         return maxima.Aggregate(1, (acc, charge) => acc * charge.Value);
@@ -308,12 +309,12 @@ Blueprint 2: Each ore robot costs 2 ore. Each clay robot costs 3 ore. Each obsid
     ;
 
     private static Blueprint[] ParseBlueprints(string input) {
-        return Shared.Split(input).Select(s => new Blueprint(s)).ToArray();
+        return input.Lines().Select(s => new Blueprint(s)).ToArray();
     }
 
     [Fact]
     public void ParsesExampleBlueprintsCorrectly() {
-        Assert.Equal(ExampleInput, "\r\n" + string.Join("\r\n", ParseBlueprints(ExampleInput!).Select(v => v.ToString())) + "\r\n");
+        Assert.Equal(ExampleInput!.Read(), string.Join("\n", ParseBlueprints(ExampleInput!).Select(v => v.ToString())));
     }
     
     [Fact]
