@@ -43,7 +43,24 @@ public class Day5(string? input = null, ITestOutputHelper? outputHelper = null)
         return times.Sum();
     }
 
-    protected override long SolvePartTwo() => throw new NotImplementedException("Solve part 1 first");
+    protected override long SolvePartTwo() {
+        var buttons = Parse(Input);
+        var seen = new HashSet<int> { 0 };
+        var search = new Queue<int>();
+        search.Enqueue(0);
+
+        while (search.TryDequeue(out var currentValue))
+            foreach (var button in buttons) {
+                var value = button.Press(currentValue);
+
+                if (value > 9999) continue;
+
+                if (seen.Add(value))
+                    search.Enqueue(value);
+            }
+
+        return seen.Sum();
+    }
 
     private const string? ExampleInput =
         """
@@ -78,6 +95,11 @@ public class Day5(string? input = null, ITestOutputHelper? outputHelper = null)
         Assert.Equal(4268, actual);
     }
 
+    [Fact]
+    public void SolvesPartTwoExample() {
+        var actual = new Day5(ExampleInput, Output).SolvePartTwo();
+        Assert.Equal(35332647, actual);
+    }
 
     [Fact]
     public void AppendButtonWorks() {
