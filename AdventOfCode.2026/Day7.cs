@@ -19,6 +19,12 @@ public class Day7(string? input = null, ITestOutputHelper? outputHelper = null)
 
         public string[] DependsOn => [dependsOn];
 
+        public string Origin => dependsOn;
+
+        public int OffsetX => dx;
+
+        public int OffsetY => dy;
+
         public bool TryResolve(Dictionary<string, (int x, int y)> known) {
             if (!known.TryGetValue(dependsOn, out var position)) return false;
 
@@ -34,6 +40,10 @@ public class Day7(string? input = null, ITestOutputHelper? outputHelper = null)
 
         public string[] DependsOn => [dependsOnLeft, dependsOnRight];
 
+        public string DependsOnLeft => dependsOnLeft;
+
+        public string DependsOnRight => dependsOnRight;
+
         public bool TryResolve(Dictionary<string, (int x, int y)> known) {
             if (!known.TryGetValue(dependsOnLeft, out var positionLeft)) return false;
             if (!known.TryGetValue(dependsOnRight, out var positionRight)) return false;
@@ -46,6 +56,32 @@ public class Day7(string? input = null, ITestOutputHelper? outputHelper = null)
         }
 
         public override string ToString() => $"{concerns} is between {dependsOnLeft} and {dependsOnRight}";
+    }
+
+    private class ApartRelationship(string concerns, string dependsOnFirst, string dependsOnSecond) : IRelationship {
+        public string Concerns => concerns;
+
+        public string[] DependsOn => [dependsOnFirst, dependsOnSecond];
+
+        public string DependsOnFirst => dependsOnFirst;
+
+        public string DependsOnSecond => dependsOnSecond;
+
+        public bool TryResolve(Dictionary<string, (int x, int y)> known) {
+            if (!known.TryGetValue(dependsOnFirst, out var position1)) return false;
+            if (!known.TryGetValue(dependsOnSecond, out var position2)) return false;
+
+            var dx = position2.x - position1.x;
+            var dy = position2.y - position1.y;
+
+            known[concerns] = (
+                position1.x + dx + dx,
+                position1.y + dy + dy
+            );
+            return true;
+        }
+
+        public override string ToString() => $"{concerns} is apart from {dependsOnFirst}->{dependsOnSecond}";
     }
 
     private static (Dictionary<string, (int x, int y)> locations, List<IRelationship> relationships)
@@ -84,6 +120,19 @@ public class Day7(string? input = null, ITestOutputHelper? outputHelper = null)
         return (locations, relations);
     }
 
+    private static IEnumerable<IRelationship> GetDeductions(IEnumerable<IRelationship> relationships) {
+        foreach (var relationship in relationships) {
+            if (relationship is OffsetRelationship offset)
+                yield return new OffsetRelationship(offset.Origin, offset.Concerns, -offset.OffsetX, -offset.OffsetY);
+
+            if (relationship is BetweenRelationship between) {
+                // [Left] --> [Concerns] --> [Right] 
+                yield return new ApartRelationship(between.DependsOnRight, between.DependsOnLeft, between.Concerns);
+                yield return new ApartRelationship(between.DependsOnLeft, between.DependsOnRight, between.Concerns);
+            }
+        }
+    }
+
     private static int InferenceScore(string target, Dictionary<string, (int x, int y)> locations,
         ILookup<string, IRelationship> lookup) {
         var distances = locations.ToDictionary(p => p.Key, _ => 0);
@@ -97,7 +146,12 @@ public class Day7(string? input = null, ITestOutputHelper? outputHelper = null)
         stack.Push(target);
 
         // seek out all the dependencies we are interested in
+        var lastLocation = string.Empty;
         while (stack.TryPeek(out var location)) {
+            if (lastLocation == location)
+                return -1;
+
+            lastLocation = location;
             foreach (var relation in lookup[location]) {
                 var d = int.MaxValue;
 
@@ -180,7 +234,44 @@ public class Day7(string? input = null, ITestOutputHelper? outputHelper = null)
         return $"{targetLocation.x},{targetLocation.y}";
     }
 
-    protected override string SolvePartTwo() => throw new NotImplementedException("Solve part 1 first");
+    protected override string SolvePartTwo() {
+        var (locations, instructions) = Parse(Input);
+        var deductions = GetDeductions(instructions);
+        var lookup = instructions.Concat(deductions).ToLookup(i => i.Concerns, i => i);
+
+        const string target = "X";
+
+        if (InferenceScore(target, locations, lookup) == -1)
+            throw new InvalidOperationException($"No path to inferring location of {target}");
+
+        // now loop over the relationships, resolving when dependencies come available
+        var totalLocations = lookup.Count;
+        var scope = lookup.SelectMany(p => p).ToArray();
+        var trashcan = new List<IRelationship>();
+        var i = 0;
+        while (true) {
+            Trace.WriteLine();
+            Trace.WriteLine(
+                $"Resolution pass #{++i}: inference distance = {InferenceScore(target, locations, lookup)}. ({locations.Count}/{totalLocations}) locations known, {scope.Length} relations remaining.");
+
+            foreach (var relationship in scope) {
+                if (!relationship.TryResolve(locations)) continue;
+
+                Trace.WriteLine($"...resolved {relationship.Concerns} ({relationship})");
+                trashcan.Add(relationship);
+            }
+
+            if (trashcan.Count == 0)
+                break;
+
+            scope = [.. scope.Except(trashcan)];
+            trashcan.Clear();
+        }
+
+        // look up the target
+        var targetLocation = locations[target];
+        return $"{targetLocation.x},{targetLocation.y}";
+    }
 
     private const string? ExampleInput =
         """
@@ -209,6 +300,21 @@ public class Day7(string? input = null, ITestOutputHelper? outputHelper = null)
         Assert.Equal("G is +0,+0 from H", relations[2].ToString());
         Assert.Equal("SHOVEL is between F and C", relations[3].ToString());
         Assert.Equal("D is between E and B", relations[4].ToString());
+    }
+
+    [Fact]
+    public void MakesDeductionsCorrectly() {
+        var (_, relationships) = Parse(ExampleInput!);
+        var deductions = GetDeductions(relationships).ToArray();
+
+        Assert.Equal(7, deductions.Length);
+        Assert.Equal("A is -17,+161 from B", deductions[0].ToString());
+        Assert.Equal("D is +91,-60 from C", deductions[1].ToString());
+        Assert.Equal("H is +0,+0 from G", deductions[2].ToString());
+        Assert.Equal("C is apart from F->SHOVEL", deductions[3].ToString());
+        Assert.Equal("F is apart from C->SHOVEL", deductions[4].ToString());
+        Assert.Equal("B is apart from E->D", deductions[5].ToString());
+        Assert.Equal("E is apart from B->D", deductions[6].ToString());
     }
 
     [Fact]
