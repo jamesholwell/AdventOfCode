@@ -58,17 +58,25 @@ public class Day7(string? input = null, ITestOutputHelper? outputHelper = null)
 
             switch (parts[2]) {
                 case "at":
+                    // [0: concerns] is at [3: x,y]
                     var coords = parts[3].Split(',', 2).Ints();
                     locations[parts[0]] = (coords[0], coords[1]);
                     break;
 
                 case "between":
-                    relations.Add(new BetweenRelationship(parts[0], parts[3], parts[5]));
+                    // [0: middle] is between [3: left] and [5: right]
+                    var middle = parts[0];
+                    var left = parts[3];
+                    var right = parts[5];
+                    relations.Add(new BetweenRelationship(middle, left, right));
+
                     break;
 
                 default:
+                    // [0: concerns] is [2: +x,-y] from [4: origin]
                     var deltas = parts[2].Split(',', 2).Ints();
                     relations.Add(new OffsetRelationship(parts[0], parts[4], deltas[0], deltas[1]));
+
                     break;
             }
         }
@@ -76,14 +84,62 @@ public class Day7(string? input = null, ITestOutputHelper? outputHelper = null)
         return (locations, relations);
     }
 
+    private static int InferenceScore(string target, Dictionary<string, (int x, int y)> locations,
+        ILookup<string, IRelationship> lookup) {
+        var distances = locations.ToDictionary(p => p.Key, _ => 0);
+
+        if (distances.ContainsKey(target))
+            return 0;
+
+        // establish our first concern
+        var concerns = new HashSet<string> { target };
+        var stack = new Stack<string>();
+        stack.Push(target);
+
+        // seek out all the dependencies we are interested in
+        while (stack.TryPeek(out var location)) {
+            foreach (var relation in lookup[location]) {
+                var d = int.MaxValue;
+
+                if (relation.DependsOn.Length == 1)
+                    if (distances.TryGetValue(relation.DependsOn[0], out var d0))
+                        d = 1 + d0;
+                    else if (concerns.Add(relation.DependsOn[0]))
+                        stack.Push(relation.DependsOn[0]);
+
+                if (relation.DependsOn.Length == 2) {
+                    var has1 = distances.TryGetValue(relation.DependsOn[0], out var d1);
+                    var has2 = distances.TryGetValue(relation.DependsOn[1], out var d2);
+
+                    if (has1 && has2)
+                        d = 1 + Math.Max(d1, d2);
+
+                    if (!has1 && concerns.Add(relation.DependsOn[0]))
+                        stack.Push(relation.DependsOn[0]);
+
+                    if (!has2 && concerns.Add(relation.DependsOn[1]))
+                        stack.Push(relation.DependsOn[1]);
+                }
+
+                if (d != int.MaxValue) {
+                    distances[location] = d;
+                    stack.Pop();
+                }
+            }
+        }
+
+        return distances[target];
+    }
+
     protected override string SolvePartOne() {
         var (locations, instructions) = Parse(Input);
         var lookup = instructions.ToLookup(i => i.Concerns, i => i);
+        const string target = "SHOVEL";
 
         // establish our first concern
-        var concerns = new HashSet<string> { "SHOVEL" };
+        var concerns = new HashSet<string> { target };
         var q = new Queue<string>();
-        q.Enqueue("SHOVEL");
+        q.Enqueue(target);
 
         // seek out all the dependencies we are interested in
         while (q.TryDequeue(out var location))
@@ -91,25 +147,37 @@ public class Day7(string? input = null, ITestOutputHelper? outputHelper = null)
                 if (!locations.ContainsKey(dependsOn) && concerns.Add(dependsOn))
                     q.Enqueue(dependsOn);
 
-        // note that .Single() seems to hold true for my real input too
+        // print a trace of our scope
         foreach (var concern in concerns)
-            Trace.WriteLine($"Interested in {concern}: {lookup[concern].Single()}");
+            Trace.WriteLine($"Interested in {concern}: {string.Join("; ", lookup[concern].Select(l => l.ToString()))}");
 
-        // now loop over the relationships, resolving when dependencies come available 
+        // now loop over the relationships, resolving when dependencies come available
+        var totalLocations = locations.Count + concerns.Count;
         var scope = concerns.SelectMany(c => lookup[c]).ToArray();
+        var trashcan = new List<IRelationship>();
+        var i = 0;
         while (true) {
-            var trashcan =
-                scope.Where(c => c.TryResolve(locations)).ToArray();
+            Trace.WriteLine();
+            Trace.WriteLine(
+                $"Resolution pass #{++i}: inference distance = {InferenceScore(target, locations, lookup)}. ({locations.Count}/{totalLocations}) locations known, {scope.Length} relations remaining.");
 
-            if (trashcan.Length == 0)
+            foreach (var relationship in scope) {
+                if (!relationship.TryResolve(locations)) continue;
+
+                Trace.WriteLine($"...resolved {relationship.Concerns} ({relationship})");
+                trashcan.Add(relationship);
+            }
+
+            if (trashcan.Count == 0)
                 break;
 
-            scope = scope.Except(trashcan).ToArray();
+            scope = [.. scope.Except(trashcan)];
+            trashcan.Clear();
         }
 
-        // look up the shovel
-        var shovelLocation = locations["SHOVEL"];
-        return $"{shovelLocation.x},{shovelLocation.y}";
+        // look up the target
+        var targetLocation = locations[target];
+        return $"{targetLocation.x},{targetLocation.y}";
     }
 
     protected override string SolvePartTwo() => throw new NotImplementedException("Solve part 1 first");
